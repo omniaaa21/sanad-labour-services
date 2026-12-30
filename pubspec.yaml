@@ -1,0 +1,15 @@
+name: sanad_labour_services
+description: Sanad Labour Services - mobile application prototype.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,56 @@
+[2026-12-30 13:25:56] TC11 connection check
+GET /sanad_api/health.php
+HTTP 200
+{"success":true,"message":"API and database are connected.","database":"sanad_labour_services","transactions":0}
+
+[2026-12-30 13:25:56] Server-side validation: empty employee name
+POST /sanad_api/create_transaction.php
+Body: {"number": "SAN1798622752226", "service": "Work Permit", "employee": "", "civilId": "12345678", "crNumber": "1000001"}
+HTTP 422
+{"success":false,"message":"Field 'employee' is required."}
+
+[2026-12-30 13:25:56] TC06 INSERT
+POST /sanad_api/create_transaction.php
+Body: {"number": "SAN1798622752226", "service": "Work Permit", "employee": "Test Employee", "civilId": "12345678", "crNumber": "1000001"}
+HTTP 201
+{"success":true,"message":"Transaction saved.","data":{"number":"SAN1798622752226","service":"Work Permit","employee":"Test Employee","civilId":"12345678","crNumber":"1000001","date":"2026-12-30","status":"Pending"}}
+
+[2026-12-30 13:25:58] TC07 SELECT / report view
+GET /sanad_api/get_transactions.php
+HTTP 200
+{"success":true,"data":[{"number":"SAN1798622752226","service":"Work Permit","employee":"Test Employee","civilId":"12345678","crNumber":"1000001","date":"2026-12-30","status":"Pending"}]}
+
+[2026-12-30 13:25:58] TC08 UPDATE status
+POST /sanad_api/update_status.php
+Body: {"number": "SAN1798622752226", "status": "Approved"}
+HTTP 200
+{"success":true,"message":"Status updated.","data":{"number":"SAN1798622752226","service":"Work Permit","employee":"Test Employee","civilId":"12345678","crNumber":"1000001","date":"2026-12-30","status":"Approved"}}
+
+[2026-12-30 13:26:00] UPDATE of the request details
+POST /sanad_api/update_transaction.php
+Body: {"number": "SAN1798622752226", "service": "Work Permit Renewal", "employee": "Test Employee Edited", "civilId": "87654321", "crNumber": "1000002"}
+HTTP 200
+{"success":true,"message":"Transaction updated.","data":{"number":"SAN1798622752226","service":"Work Permit Renewal","employee":"Test Employee Edited","civilId":"87654321","crNumber":"1000002","date":"2026-12-30","status":"Approved"}}
+
+[2026-12-30 13:26:16] TC10 SELECT after MariaDB and Apache were stopped and started again
+GET /sanad_api/get_transactions.php
+HTTP 200
+{"success":true,"data":[{"number":"SAN1798622752226","service":"Work Permit Renewal","employee":"Test Employee Edited","civilId":"87654321","crNumber":"1000002","date":"2026-12-30","status":"Approved"}]}
+
+[2026-12-30 13:26:18] TC09 DELETE
+POST /sanad_api/delete_transaction.php
+Body: {"number": "SAN1798622752226"}
+HTTP 200
+{"success":true,"message":"Transaction deleted."}
+
+[2026-12-30 13:26:20] SELECT after delete
+GET /sanad_api/get_transactions.php
+HTTP 200
+{"success":true,"data":[]}
+
+[2026-12-30 13:26:20] DELETE of a record that no longer exists
+POST /sanad_api/delete_transaction.php
+Body: {"number": "SAN1798622752226"}
+HTTP 404
+{"success":false,"message":"Transaction not found."}
+

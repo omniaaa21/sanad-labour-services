@@ -1,0 +1,45 @@
+# SANAD LABOUR SERVICES - PHP API + MariaDB + phpMyAdmin
+# Local development only: the passwords below are not secrets.
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: sanad_root
+      MARIADB_DATABASE: sanad_labour_services
+      MARIADB_USER: sanad_user
+      MARIADB_PASSWORD: sanad_pass
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/sanad_labour_services.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: sanad_labour_services
+      DB_USER: sanad_user
+      DB_PASS: sanad_pass
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    environment:
+      PMA_HOST: db
+    ports:
+      - "8081:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
